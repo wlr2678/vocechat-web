@@ -43,6 +43,8 @@ const VirtualMessageFeed = forwardRef<VirtualMessageFeedHandle, Props>(({ contex
   const [loadMoreMessage, { isLoading: loadingMore, isSuccess, data: historyData }] =
     useLazyLoadMoreMessagesQuery();
   const vRef = useRef<VirtualizerHandle | null>(null);
+  const feedContainerRef = useRef<HTMLDivElement | null>(null);
+  const lastViewportSizeRef = useRef<number>(0);
   const [updateReadIndex] = useReadMessageMutation();
   const updateReadDebounced = useDebounce(updateReadIndex, 500);
   const updateReadDebouncedRef = useRef(updateReadDebounced);
@@ -124,17 +126,41 @@ const VirtualMessageFeed = forwardRef<VirtualMessageFeedHandle, Props>(({ contex
   extraItemCountRef.current = extraItemCount;
 
   const scrollToBottom = useCallback(() => {
-    if (vRef.current) {
-      vRef.current.scrollTo(vRef.current.scrollSize);
-    }
+    const doScroll = () => {
+      if (vRef.current) {
+        vRef.current.scrollTo(vRef.current.scrollSize);
+      }
+    };
+    doScroll();
+    requestAnimationFrame(doScroll);
   }, []);
 
   // Scroll to bottom when sticking and new messages arrive
   useEffect(() => {
     if (stickToBottomRef.current && stableMids.length > 0) {
       scrollToBottom();
+      const t = setTimeout(scrollToBottom, 120);
+      return () => clearTimeout(t);
     }
   }, [stableMids, scrollToBottom]);
+
+  // Keep anchored to bottom when container resizes (mobile soft keyboard, sticker picker, image load)
+  useEffect(() => {
+    const el = feedContainerRef.current;
+    if (!el) return;
+    const onResize = () => {
+      if (stickToBottomRef.current) {
+        scrollToBottom();
+      }
+    };
+    const ro = new ResizeObserver(onResize);
+    ro.observe(el);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      ro.disconnect();
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
+  }, [scrollToBottom]);
 
   // Reset on conversation switch
   useEffect(() => {
@@ -221,11 +247,24 @@ const VirtualMessageFeed = forwardRef<VirtualMessageFeedHandle, Props>(({ contex
     }
   }, [isSuccess, historyData, stableMids, context, id]);
 
-  // onScroll: detect atBottom state
+  // onScroll: detect atBottom state without losing anchor when mobile keyboard shrinks viewport
   const handleScroll = useCallback((offset: number) => {
     if (!vRef.current) return;
     const handle = vRef.current;
-    const isAtBottom = offset - handle.scrollSize + handle.viewportSize >= -50;
+    const prevVp = lastViewportSizeRef.current;
+    const currVp = handle.viewportSize;
+    lastViewportSizeRef.current = currVp;
+
+    // If viewport shrank (e.g. mobile soft keyboard or sticker panel opened) while anchored at bottom,
+    // keep sticking to bottom and re-scroll instead of flipping atBottom to false.
+    if (prevVp > 0 && currVp < prevVp - 20 && stickToBottomRef.current) {
+      requestAnimationFrame(() => {
+        vRef.current?.scrollTo(vRef.current.scrollSize);
+      });
+      return;
+    }
+
+    const isAtBottom = offset - handle.scrollSize + currVp >= -80;
     stickToBottomRef.current = isAtBottom;
     setAtBottom(isAtBottom);
 
@@ -324,6 +363,7 @@ const VirtualMessageFeed = forwardRef<VirtualMessageFeedHandle, Props>(({ contex
   return (
     <>
       <div
+        ref={feedContainerRef}
         id={`VOCECHAT_FEED_${context}_${id}`}
         className="px-1 md:px-4 py-4.5 overflow-x-hidden overflow-y-scroll flex-1"
       >

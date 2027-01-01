@@ -24,6 +24,7 @@ import Menu from "./Menu";
 import MobileNavs from "./MobileNavs";
 import User from "./User";
 import StreamStatus from "@/components/StreamStatus";
+import PWAInstallButton from "@/components/PWAInstallButton";
 
 function HomePage() {
   useVirtualKeyboard();
@@ -156,6 +157,7 @@ function HomePage() {
                   }}
                 </NavLink>
               )}
+              <PWAInstallButton variant="sidebar" />
             </nav>
             <Menu />
           </div>

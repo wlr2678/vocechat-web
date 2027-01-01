@@ -17,6 +17,7 @@ import StyledButton from "../styled/Button";
 import Replying from "./Replying";
 import Toolbar from "./Toolbar";
 import UploadFileList from "./UploadFileList";
+import StickerPicker from "../StickerPicker";
 import { shallowEqual } from "react-redux";
 import MessageInput from "../MessageInput";
 import { Emoji } from "@udecode/plate-emoji";
@@ -55,6 +56,7 @@ const Send: FC<IProps> = ({
   });
   const [markdownEditor, setMarkdownEditor] = useState(null);
   const [markdownFullscreen, setMarkdownFullscreen] = useState(false);
+  const [stickersOpen, setStickersOpen] = useState(false);
   const dispatch = useAppDispatch();
   const addLocalFileMessage = useAddLocalFileMessage({ context, to: id });
   // 谁发的
@@ -167,13 +169,11 @@ const Send: FC<IProps> = ({
     );
   }
   return (
-    <>
-      {/* mobile input */}
-      {/* <TextInput sendMessage={handleSendMessage} placeholder={placeholder} /> */}
-      {/* PC input */}
+    <div className="relative w-full">
+      {/* PC & Mobile input */}
       <div
         className={clsx(
-          `send mb-2 md:mb-0 relative bg-gray-200 rounded-lg w-full dark:bg-gray-600 ${mode} ${
+          `send mb-1.5 md:mb-0 relative bg-gray-200 rounded-xl md:rounded-lg w-full dark:bg-gray-600 ${mode} ${
             markdownFullscreen ? "fullscreen" : ""
           } ${replying_mid ? "reply" : ""} ${context}`,
           isMarkdownMode && markdownFullscreen && "-mt-9"
@@ -184,8 +184,8 @@ const Send: FC<IProps> = ({
 
         <div
           className={clsx(
-            `flex justify-between items-center px-4 py-3.5`,
-            isMarkdownMode ? `grid grid-cols-[1fr_1fr] grid-rows-[auto_auto] gap-0` : "gap-4"
+            `flex justify-between items-center px-2.5 py-2 md:px-4 md:py-3.5`,
+            isMarkdownMode ? `grid grid-cols-[1fr_1fr] grid-rows-[auto_auto] gap-0` : "gap-2 md:gap-4"
           )}
         >
           {mode == Modes.markdown && (
@@ -214,6 +214,8 @@ const Send: FC<IProps> = ({
             toggleMode={toggleMode}
             fullscreen={markdownFullscreen}
             toggleMarkdownFullscreen={toggleMarkdownFullscreen}
+            stickersOpen={stickersOpen}
+            toggleStickers={() => setStickersOpen((v) => !v)}
           />
           {mode == Modes.markdown && (
             <MarkdownEditor
@@ -227,7 +229,15 @@ const Send: FC<IProps> = ({
           )}
         </div>
       </div>
-    </>
+      {/* Mobile: docks inline below input bar (like WeChat/QQ keyboard) so latest messages stay visible; Desktop: floating popover above input */}
+      <StickerPicker
+        open={stickersOpen}
+        onClose={() => setStickersOpen(false)}
+        context={context}
+        targetId={id}
+        onSent={() => feedRef?.current?.notifyFileSending()}
+      />
+    </div>
   );
 };
 

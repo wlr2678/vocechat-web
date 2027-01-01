@@ -8,6 +8,7 @@ import SettingIcon from "@/assets/icons/setting.svg";
 import UserIcon from "@/assets/icons/user.svg";
 import { useAppSelector } from "../../app/store";
 import { shallowEqual } from "react-redux";
+import PWAInstallButton from "@/components/PWAInstallButton";
 
 const HomeIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
@@ -105,6 +106,7 @@ const MobileNavs = () => {
           </NavLink>
         </li>
       )}
+      <PWAInstallButton variant="mobile" />
     </ul>
   );
 };

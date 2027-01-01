@@ -1,7 +1,7 @@
 import { lazy, useEffect } from "react";
 import toast from "react-hot-toast";
 import { Provider, shallowEqual } from "react-redux";
-import { HashRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Meta from "@/components/Meta";
 import useDeviceToken from "@/components/Notification/useDeviceToken";
@@ -216,14 +216,7 @@ const PageRoutes = () => {
               }
             />
           </Route>
-          <Route
-            index
-            element={
-              <LazyIt>
-                <ChatPage />
-              </LazyIt>
-            }
-          />
+          <Route index element={<Navigate to="/chat" replace />} />
           <Route path="chat">
             <Route
               index
