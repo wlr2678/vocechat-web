@@ -1,5 +1,7 @@
 [中文](./README_zh-CN.md) | English
 
+> **Fork Notice (AI-Authored Customizations):** This fork of [privoce/vocechat-web](https://github.com/privoce/vocechat-web) adds a native Sticker Picker (shared & personal libraries, expandable categories, sort/batch management), smart sticker display sizing, mobile scroll anchoring, a PWA install button, and default `/chat` routing. All custom modifications in this fork were written with AI assistance (Google Antigravity).
+
 # Web Client of VoceChat
 
 <center>

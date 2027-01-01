@@ -1,5 +1,7 @@
 中文 | [English](./README.md)
 
+> **Fork 说明（AI 编写声明）：** 本仓库基于 [privoce/vocechat-web](https://github.com/privoce/vocechat-web) 修改，新增了原生集成表情包面板（公共/个人分库、展开式分类、拖动排序与批量管理）、表情包防拉伸显示、移动端软键盘自动滚底锚定、PWA 安装按钮以及默认直达 `/chat` 路由。本 Fork 中的全部新增与定制代码均由 AI（Google Antigravity）编写完成。
+
 # Web Client of VoceChat
 
 <center>
